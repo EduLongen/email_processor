@@ -32,3 +32,18 @@
 
 # Ignore master key for decrypting credentials and more.
 /config/master.key
+
+# Test coverage
+/coverage/
+
+# macOS
+.DS_Store
+public/.DS_Store
+
+# Editor/IDE
+/.vscode/
+/.idea/
+
+# Yarn / npm
+/yarn-error.log
+/npm-debug.log*

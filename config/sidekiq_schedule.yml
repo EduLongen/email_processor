@@ -1,0 +1,4 @@
+cleanup_parsing_logs:
+  cron: "0 3 * * *" # every day at 03:00
+  class: "CleanupParsingLogsJob"
+  queue: default

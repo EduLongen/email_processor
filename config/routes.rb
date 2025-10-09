@@ -5,10 +5,27 @@ Rails.application.routes.draw do
   # Can be used by load balancers and uptime monitors to verify that the app is live.
   get "up" => "rails/health#show", as: :rails_health_check
 
-  # Render dynamic PWA files from app/views/pwa/* (remember to link manifest in application.html.erb)
-  # get "manifest" => "rails/pwa#manifest", as: :pwa_manifest
-  # get "service-worker" => "rails/pwa#service_worker", as: :pwa_service_worker
+  resources :email_uploads, only: %i[index new create show] do
+    post :reprocess, on: :member
+  end
+  resources :customers, only: %i[index show]
+  resources :parsing_logs, only: %i[index show] do
+    post :rerun, on: :member
+  end
+
+  require "sidekiq/web"
+  if Rails.env.development? || ENV["ENABLE_SIDEKIQ_WEB"] == "true"
+    if Rails.env.development?
+      mount Sidekiq::Web => "/sidekiq"
+    else
+      Sidekiq::Web.use Rack::Auth::Basic do |username, password|
+        ActiveSupport::SecurityUtils.secure_compare(username, ENV.fetch("SIDEKIQ_WEB_USERNAME", "")) &
+          ActiveSupport::SecurityUtils.secure_compare(password, ENV.fetch("SIDEKIQ_WEB_PASSWORD", ""))
+      end
+      mount Sidekiq::Web => "/sidekiq"
+    end
+  end
 
   # Defines the root path route ("/")
-  # root "posts#index"
+  root to: "email_uploads#index"
 end
