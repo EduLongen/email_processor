@@ -2,7 +2,7 @@
 
 <div class="d-flex justify-content-end mb-3">
   <a class="btn btn-outline-secondary me-2" href="<%= email_uploads_path %>">Back</a>
-  <%= button_to "Reprocess", reprocess_email_upload_path(@email_upload), method: :post, class: "btn btn-warning", form: { class: "d-inline" } %>
+  <%= button_to "Reprocess", email_upload_reprocess_path(@email_upload), method: :post, class: "btn btn-warning", form: { class: "d-inline" } %>
 </div>
 
 <div class="card mb-3">

@@ -92,7 +92,7 @@ module Parsers
 
     # Override in subclasses; must return a Hash with keys like :name, :email, etc.
     def parse_body
-      {}
+      raise NotImplementedError, "subclasses must implement #parse_body"
     end
   end
 end
