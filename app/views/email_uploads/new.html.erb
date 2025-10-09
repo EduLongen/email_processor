@@ -1,0 +1,14 @@
+<h1>Upload .eml Files</h1>
+
+<div class="card">
+  <div class="card-body">
+    <%= form_with url: email_uploads_path, multipart: true, method: :post do %>
+      <div class="mb-3">
+        <label class="form-label">Select one or more .eml files</label>
+        <%= file_field_tag :files, multiple: true, accept: ".eml", class: "form-control" %>
+      </div>
+      <%= submit_tag "Upload & Queue", class: "btn btn-primary" %>
+      <a href="<%= email_uploads_path %>" class="btn btn-link">Back</a>
+    <% end %>
+  </div>
+</div>

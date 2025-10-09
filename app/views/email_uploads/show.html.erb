@@ -1,0 +1,56 @@
+<h1>Email Upload</h1>
+
+<div class="d-flex justify-content-end mb-3">
+  <a class="btn btn-outline-secondary me-2" href="<%= email_uploads_path %>">Back</a>
+  <%= button_to "Reprocess", reprocess_email_upload_path(@email_upload), method: :post, class: "btn btn-warning", form: { class: "d-inline" } %>
+</div>
+
+<div class="card mb-3">
+  <div class="card-body">
+    <dl class="row">
+      <dt class="col-sm-3">Filename</dt>
+      <dd class="col-sm-9"><%= @email_upload.filename %></dd>
+      <dt class="col-sm-3">Status</dt>
+      <dd class="col-sm-9"><span class="badge text-bg-<%= {"queued"=>"secondary","processing"=>"warning","success"=>"success","failed"=>"danger"}[@email_upload.status] %>"><%= @email_upload.status %></span></dd>
+      <dt class="col-sm-3">Sender</dt>
+      <dd class="col-sm-9"><%= @email_upload.sender %></dd>
+      <dt class="col-sm-3">Subject</dt>
+      <dd class="col-sm-9"><%= @email_upload.subject %></dd>
+      <dt class="col-sm-3">Error</dt>
+      <dd class="col-sm-9"><%= @email_upload.error_message %></dd>
+      <% if @email_upload.raw_file.attached? %>
+        <dt class="col-sm-3">Raw file</dt>
+        <dd class="col-sm-9">
+          <%= link_to "Download .eml", rails_blob_path(@email_upload.raw_file, disposition: "attachment"), class: "btn btn-sm btn-outline-primary" %>
+        </dd>
+      <% end %>
+    </dl>
+  </div>
+</div>
+
+<h5>Parsed Payload</h5>
+<pre class="bg-light p-3 border rounded" style="white-space: pre-wrap"><%= JSON.pretty_generate(@email_upload.parsed_payload || {}) %></pre>
+
+<h5 class="mt-4">Logs</h5>
+<table class="table table-sm">
+  <thead>
+    <tr>
+      <th>Processed At</th>
+      <th>Status</th>
+      <th>Parser</th>
+      <th>Filename</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <% @email_upload.parsing_logs.order(processed_at: :desc).each do |log| %>
+      <tr>
+        <td><%= log.processed_at&.strftime('%Y-%m-%d %H:%M') %></td>
+        <td><span class="badge text-bg-<%= log.success? ? 'success' : 'danger' %>"><%= log.status %></span></td>
+        <td><%= log.processed_by %></td>
+        <td><%= log.filename %></td>
+        <td class="text-end"><a class="btn btn-sm btn-outline-primary" href="<%= parsing_log_path(log) %>">View</a></td>
+      </tr>
+    <% end %>
+  </tbody>
+</table>
