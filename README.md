@@ -133,6 +133,3 @@ Common Commands (Docker)
 Security Notes
 - In production, protect /sidekiq with basic auth (ENABLE_SIDEKIQ_WEB=true and creds set)
 - Sanitize displayed content by default; JSON rendered in code blocks in views
-
-License
-- Internal/demo project; add your preferred license if distributing.
