@@ -6,11 +6,13 @@ Rails.application.routes.draw do
   get "up" => "rails/health#show", as: :rails_health_check
 
   resources :email_uploads, only: %i[index new create show] do
-    post :reprocess, on: :member
+    resource :reprocess, only: :create, controller: "email_uploads/reprocesses"
   end
+
   resources :customers, only: %i[index show]
+
   resources :parsing_logs, only: %i[index show] do
-    post :rerun, on: :member
+    resource :rerun, only: :create, controller: "parsing_logs/reruns"
   end
 
   require "sidekiq/web"

@@ -22,7 +22,7 @@ RSpec.describe "ParsingLogs", type: :request do
       log = create(:parsing_log, email_upload: upload, status: :failure)
 
       expect {
-        post rerun_parsing_log_path(log)
+        post parsing_log_rerun_path(log)
       }.to change { enqueued_jobs.size }.by(1)
 
       expect(response).to redirect_to(parsing_log_path(log))

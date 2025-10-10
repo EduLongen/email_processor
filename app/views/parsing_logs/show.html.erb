@@ -3,7 +3,7 @@
 <div class="d-flex justify-content-end mb-3">
   <a class="btn btn-outline-secondary me-2" href="<%= parsing_logs_path %>">Back</a>
   <% if @parsing_log.email_upload %>
-    <%= button_to "Rerun", rerun_parsing_log_path(@parsing_log), method: :post, class: "btn btn-warning", form: { class: "d-inline" } %>
+    <%= button_to "Rerun", parsing_log_rerun_path(@parsing_log), method: :post, class: "btn btn-warning", form: { class: "d-inline" } %>
   <% end %>
 </div>
 

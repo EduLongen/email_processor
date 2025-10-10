@@ -1,0 +1,10 @@
+<%== {
+  id: @parsing_log.id,
+  status: @parsing_log.status,
+  processed_by: @parsing_log.processed_by,
+  filename: @parsing_log.filename,
+  processed_at: @parsing_log.processed_at,
+  email_upload_id: @parsing_log.email_upload_id,
+  extracted_data: (@parsing_log.extracted_data || {}),
+  error_details: @parsing_log.error_details
+}.to_json %>

@@ -1,0 +1,26 @@
+From: contact@parceiro-b.com
+To: intake@example.com
+Date: Thu, 09 Oct 2025 10:05:00 -0300
+Subject: New Lead - Parceiro B
+MIME-Version: 1.0
+Content-Type: multipart/alternative; boundary="BOUNDARY123"
+
+--BOUNDARY123
+Content-Type: text/plain; charset=UTF-8
+
+Name: João Pereira
+Email: joao.pereira@example.com
+Phone: +351 912 345 678
+Product Code: XYZ-789
+
+--BOUNDARY123
+Content-Type: text/html; charset=UTF-8
+
+<html><body>
+<p><b>Name:</b> João Pereira<br>
+<b>Email:</b> joao.pereira@example.com<br>
+<b>Phone:</b> +351 912 345 678<br>
+<b>Product Code:</b> XYZ-789</p>
+</body></html>
+
+--BOUNDARY123--
