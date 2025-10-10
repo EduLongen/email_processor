@@ -2,22 +2,40 @@
 
 <div class="d-flex justify-content-end mb-3">
   <a class="btn btn-outline-secondary me-2" href="<%= email_uploads_path %>">Back</a>
-  <%= button_to "Reprocess", email_upload_reprocess_path(@email_upload), method: :post, class: "btn btn-warning", form: { class: "d-inline" } %>
+  <%= button_to "Reprocess", email_upload_reprocess_path(@email_upload), method: :post, class: "btn btn-warning", form: { class: "d-inline" }, data: { turbo_confirm: "Reprocess this email now?" } %>
 </div>
 
+<% last_log = @email_upload.parsing_logs.order(processed_at: :desc).first %>
 <div class="card mb-3">
   <div class="card-body">
     <dl class="row">
       <dt class="col-sm-3">Filename</dt>
       <dd class="col-sm-9"><%= @email_upload.filename %></dd>
+
       <dt class="col-sm-3">Status</dt>
-      <dd class="col-sm-9"><span class="badge text-bg-<%= {"queued"=>"secondary","processing"=>"warning","success"=>"success","failed"=>"danger"}[@email_upload.status] %>"><%= @email_upload.status %></span></dd>
+      <dd class="col-sm-9">
+        <span class="badge text-bg-<%= {"queued"=>"secondary","processing"=>"warning","success"=>"success","failed"=>"danger"}[@email_upload.status] %>"><%= @email_upload.status %></span>
+      </dd>
+
+      <% if last_log %>
+        <dt class="col-sm-3">Parser</dt>
+        <dd class="col-sm-9"><%= last_log.processed_by %></dd>
+
+        <dt class="col-sm-3">Processed</dt>
+        <dd class="col-sm-9"><%= last_log.processed_at&.strftime('%Y-%m-%d %H:%M') %></dd>
+      <% end %>
+
       <dt class="col-sm-3">Sender</dt>
       <dd class="col-sm-9"><%= @email_upload.sender %></dd>
+
       <dt class="col-sm-3">Subject</dt>
       <dd class="col-sm-9"><%= @email_upload.subject %></dd>
-      <dt class="col-sm-3">Error</dt>
-      <dd class="col-sm-9"><%= @email_upload.error_message %></dd>
+
+      <% if @email_upload.error_message.present? %>
+        <dt class="col-sm-3">Error</dt>
+        <dd class="col-sm-9"><pre class="mb-0"><%= @email_upload.error_message %></pre></dd>
+      <% end %>
+
       <% if @email_upload.raw_file.attached? %>
         <dt class="col-sm-3">Raw file</dt>
         <dd class="col-sm-9">
@@ -28,8 +46,39 @@
   </div>
 </div>
 
+<% payload = (@email_upload.parsed_payload || {}).with_indifferent_access %>
 <h5>Parsed Payload</h5>
-<pre class="bg-light p-3 border rounded" style="white-space: pre-wrap"><%= JSON.pretty_generate(@email_upload.parsed_payload || {}) %></pre>
+<% if payload.present? %>
+  <% known_keys = %w[name email phone product_code subject] %>
+  <table class="table table-sm align-middle">
+    <tbody>
+      <% known_keys.each do |key| %>
+        <% if payload[key].present? %>
+          <tr>
+            <th style="width: 180px"><%= key.humanize %></th>
+            <td>
+              <span id="val-<%= key %>"><%= payload[key] %></span>
+              <button type="button" class="btn btn-outline-secondary btn-sm ms-2" onclick="navigator.clipboard && navigator.clipboard.writeText(document.getElementById('val-<%= key %>').innerText)">Copy</button>
+            </td>
+          </tr>
+        <% end %>
+      <% end %>
+      <% (payload.keys - known_keys).each do |key| %>
+        <tr>
+          <th><%= key.to_s.humanize %></th>
+          <td><%= payload[key] %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+
+  <details class="mt-2">
+    <summary>Show raw JSON</summary>
+    <pre class="bg-light p-3 border rounded mt-2" style="white-space: pre-wrap"><%= JSON.pretty_generate(payload) %></pre>
+  </details>
+<% else %>
+  <div class="alert alert-secondary">No payload extracted yet.</div>
+<% end %>
 
 <h5 class="mt-4">Logs</h5>
 <table class="table table-sm">

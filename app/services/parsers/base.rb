@@ -31,15 +31,21 @@ module Parsers
     attr_reader :mail
 
     def text_body
-      if mail.text_part
+      raw = if mail.text_part
         mail.text_part.decoded.to_s
       elsif mail.html_part
         ActionView::Base.full_sanitizer.sanitize(mail.html_part.decoded.to_s)
       else
-        mail.body.decoded.to_s
+        body_text = (mail.body.respond_to?(:decoded) ? mail.body.decoded.to_s : mail.body.to_s)
+        if mail.respond_to?(:content_type) && mail.content_type.to_s.include?("text/html")
+          ActionView::Base.full_sanitizer.sanitize(body_text)
+        else
+          body_text
+        end
       end
+      ensure_utf8(raw)
     rescue
-      mail.body.to_s
+      ensure_utf8(mail.body.to_s)
     end
 
     def extract_name
@@ -83,11 +89,22 @@ module Parsers
     end
 
     def extract_subject
-      mail.subject.to_s
+      ensure_utf8(mail.subject.to_s)
     end
 
     def blank?(v)
       v.respond_to?(:empty?) ? v.empty? : !v
+    end
+
+    # Ensure strings are valid UTF-8 for DB/storage safety
+    def ensure_utf8(str)
+      s = str.to_s
+      return s if s.encoding.name == "UTF-8" && s.valid_encoding?
+      s.encode("UTF-8", invalid: :replace, undef: :replace, replace: "")
+    rescue Encoding::UndefinedConversionError, Encoding::InvalidByteSequenceError
+      s.force_encoding("ISO-8859-1").encode("UTF-8", invalid: :replace, undef: :replace, replace: "")
+    rescue
+      s.encode("UTF-8", invalid: :replace, undef: :replace, replace: "") rescue s
     end
 
     # Override in subclasses; must return a Hash with keys like :name, :email, etc.

@@ -1,0 +1,15 @@
+From: leads@fornecedor-a.com
+To: intake@example.com
+Date: Thu, 09 Oct 2025 10:00:00 -0300
+Subject: Novo lead - Fornecedor A
+MIME-Version: 1.0
+Content-Type: text/html; charset=UTF-8
+
+<html>
+  <body>
+    <p><strong>Nome:</strong> Maria Silva<br>
+    <strong>Email:</strong> maria.silva@example.com<br>
+    <strong>Telefone:</strong> +55 (11) 91234-5678<br>
+    <strong>Cod. Produto:</strong> PROD-456</p>
+  </body>
+</html>
