@@ -90,9 +90,13 @@ Environment Variables
 - RAILS_MAX_THREADS (optional), WEB_CONCURRENCY (optional)
 
 Running Tests
-- Run entire suite: bin/rails spec
-- Coverage threshold: 90% line coverage (SimpleCov)
-- Includes service, job, model, parser, request, and system tests
+- Test framework: RSpec lives under `spec/` (requests, services, jobs, models, parsers, system, support helpers).
+- Run entire suite: `bin/rails spec` (or inside Docker: `docker compose run --rm -e RAILS_ENV=test web bash -lc "bundle exec rspec"`).
+- Coverage threshold: 90% line coverage enforced by SimpleCov.
+- Request tests: `spec/requests/`
+- Service + parser specs: `spec/services/`
+- Jobs + models: `spec/jobs/`, `spec/models/`
+- Fixtures & support helpers: `spec/fixtures/`, `spec/support/`
 
 CI (GitHub Actions)
 - Workflow at .github/workflows/ci.yml

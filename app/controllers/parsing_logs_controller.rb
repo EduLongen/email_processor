@@ -2,15 +2,12 @@
 
 class ParsingLogsController < ApplicationController
   def index
-    filters = filter_params
-
-    scope = ParsingLog.all
-    scope = scope.where(status: filters[:status]) if filters[:status].present? && filters[:status].in?(ParsingLog.statuses.keys)
-    scope = scope.where(processed_by: filters[:parser]) if filters[:parser].present?
-    scope = scope.where("processed_at >= ?", filters[:from]) if filters[:from].present?
-    scope = scope.where("processed_at <= ?", filters[:to]) if filters[:to].present?
-
-    @parsing_logs = scope.order(processed_at: :desc).page(params[:page])
+    @parsing_logs = ParsingLog
+      .merge(filter_by_status)
+      .merge(filter_by_parser)
+      .merge(filter_by_date)
+      .order(processed_at: :desc)
+      .page(params[:page])
   end
 
   def show
@@ -31,6 +28,46 @@ class ParsingLogsController < ApplicationController
   end
 
   private
+
+  def filters
+    @filters ||= filter_params
+  end
+
+  def filter_by_status
+    status = filters[:status]
+    return ParsingLog.all unless status.present? && ParsingLog.statuses.key?(status)
+
+    ParsingLog.where(status: status)
+  end
+
+  def filter_by_parser
+    parser = filters[:parser]
+    return ParsingLog.all if parser.blank?
+
+    ParsingLog.where(processed_by: parser)
+  end
+
+  def filter_by_date
+    from = parse_timestamp(filters[:from])
+    to = parse_timestamp(filters[:to])
+
+    return ParsingLog.all if from.nil? && to.nil?
+
+    table = ParsingLog.arel_table
+
+    scope = ParsingLog.all
+    scope = scope.where(table[:processed_at].gteq(from)) if from
+    scope = scope.where(table[:processed_at].lteq(to)) if to
+    scope
+  end
+
+  def parse_timestamp(value)
+    return if value.blank?
+
+    Time.zone.parse(value)
+  rescue ArgumentError
+    nil
+  end
 
   def filter_params
     params.permit(:status, :parser, :from, :to)
